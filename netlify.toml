@@ -1,0 +1,24 @@
+# Netlify settings for Leal Updates.
+# The page lives in /public; the small server piece that stores updates is in /netlify/functions.
+[build]
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# lealupdates.com/post opens the same page with the posting box
+[[redirects]]
+  from = "/post"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "same-origin"
+    X-Content-Type-Options = "nosniff"

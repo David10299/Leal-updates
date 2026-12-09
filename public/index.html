@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leal Updates</title>
+<meta name="description" content="What I'm working on, updated through the day.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leal Updates">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a plain status page a manager checks during the day, mostly on a phone
+   IDEA a shift log: one line per task, the time hanging in the margin
+   PICTURE the log itself, with the current task set large under "Now"
+   COLOUR white ground, near-black ink, one sober blue that marks "now"
+   TYPE Libre Franklin 700 for title and headings + Libre Franklin 400/500 for text
+   LAYOUT phone first: title, (post box when signed in), Now, then the log; laptop: Now left, log right */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#14171b;--muted:#5c6570;--line:#e4e7eb;--soft:#f3f5f8;--field:#c4c9d0;--blue:#1d4fc4;--blue-soft:rgba(29,79,196,.32);--on-blue:#ffffff;--red:#b42318;--red-line:rgba(180,35,24,.45)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1114;--ink:#eceef2;--muted:#98a1ab;--line:#262a30;--soft:#171a1f;--field:#3d434b;--blue:#80a8ff;--blue-soft:rgba(128,168,255,.32);--on-blue:#0f1114;--red:#ff8b80;--red-line:rgba(255,139,128,.45)}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.band{padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 12px));padding-bottom:max(36px,calc(env(safe-area-inset-bottom,0px) + 24px));padding-left:max(16px,5vw,env(safe-area-inset-left,0px));padding-right:max(16px,5vw,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(30px,4.2vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.date{margin:0;color:var(--muted);white-space:nowrap}
+.grid{display:grid;gap:30px;padding-top:22px}
+.left{display:flex;flex-direction:column;gap:18px}
+@media(min-width:820px){.band{padding-top:56px;padding-bottom:64px}.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;padding-top:28px;align-items:start}.left{position:-webkit-sticky;position:sticky;top:24px}}
+.now{background:var(--soft);border-radius:14px;padding:16px 20px 22px}
+.now-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;margin-bottom:4px}
+.now-label{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--blue)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--blue-soft)}100%{box-shadow:0 0 0 9px rgba(0,0,0,0)}}
+.now.idle .now-label{color:var(--muted)}
+.now.idle .dot{background:var(--muted);animation:none}
+.now-text{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.22;letter-spacing:-.015em;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
+.now.idle .now-text{color:var(--muted);font-weight:500}
+.now-since{margin:10px 0 0;color:var(--muted);font-size:15px}
+.row{display:flex;gap:8px}
+input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--field);border-radius:12px;padding:10px 14px;min-height:50px}
+input[type=text],input[type=password]{flex:1;width:100%;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--muted);opacity:1}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+button,input,summary,a{touch-action:manipulation}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:var(--on-blue);border:0;border-radius:12px;padding:0 22px;min-height:50px;font-weight:600;white-space:nowrap}
+.primary:active:not(:disabled){transform:translateY(1px);filter:brightness(.94)}
+.opts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;margin-top:2px}
+.opts>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#timeWrap{display:flex;align-items:center;gap:8px}
+#timeWrap label{font-size:14px;color:var(--muted)}
+#when{min-height:40px;padding:6px 10px}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.hint{color:var(--muted);font-size:13px}
+.status{margin:0;font-size:14px;color:var(--muted);min-height:1.45em}
+.err{color:var(--red)}
+.unlock h2{margin-bottom:10px}
+h2{margin:0;font-size:18px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+.today h2{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.past{margin-top:36px}
+.past:first-child{margin-top:0}
+.past h2{margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.owner .item{grid-template-columns:4.6em minmax(0,1fr) auto;padding:8px 0}
+.owner .item>p{padding-block:6px}
+.item time{color:var(--muted);font-size:15px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item p{margin:0;overflow-wrap:anywhere;word-break:break-word}
+.edit{background:none;border:0;min-height:44px;min-width:44px;padding:0 4px;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:transparent}
+.edit:active{color:var(--ink)}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+details:last-of-type .item:last-child{border-bottom:0}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:8px 0;cursor:pointer;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .d{display:flex;align-items:center;gap:12px}
+summary .d::before{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details[open] summary .d::before{transform:rotate(45deg)}
+summary .n{color:var(--muted);font-weight:400;font-size:15px;white-space:nowrap}
+.empty{margin:14px 0 0;color:var(--muted)}
+.note{margin:16px 0 0;color:var(--muted);font-size:14px}
+.editor{grid-column:1/-1;display:grid;gap:10px;padding:6px 0}
+.e-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.e-row label{font-size:14px;color:var(--muted)}
+#edit-time{min-height:44px;padding:6px 10px}
+.e-btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.e-btns button{flex:1;min-height:46px;border-radius:12px;padding:0 14px}
+.ghost{background:none;border:1px solid var(--field);color:var(--ink)}
+.danger{background:none;border:1px solid var(--red-line);color:var(--red)}
+.danger.armed{background:var(--red);border-color:var(--red);color:var(--bg)}
+.e-msg{margin:0;font-size:14px;color:var(--muted)}
+.e-msg:empty{display:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px;margin-top:32px;padding-top:8px;border-top:1px solid var(--line)}
+.foot a{color:var(--muted);font-size:14px;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media(min-width:520px){.e-btns{width:auto;margin-left:auto}.e-btns button{flex:none}}
+@media(hover:hover){.primary:hover:not(:disabled){filter:brightness(1.1)}.edit:hover,.link:hover{color:var(--ink)}.edit:hover{text-decoration-color:currentColor}summary:hover .d{text-decoration:underline;text-underline-offset:3px}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}summary .d::before{transition:none}}
+</style>
+</head>
+<body>
+<main class="band">
+<div class="wrap">
+<header class="top">
+<h1>Leal Updates</h1>
+<p class="date" id="date"></p>
+</header>
+<div class="grid">
+<section class="left" aria-label="Current activity">
+<form class="unlock" id="unlock" autocomplete="on" hidden>
+<h2>Sign in to post</h2>
+<label class="sr" for="pass">Passcode</label>
+<div class="row">
+<input id="pass" type="password" autocomplete="current-password" placeholder="Passcode" enterkeyhint="go">
+<button type="submit" class="primary" id="unlockBtn">Unlock</button>
+</div>
+<p class="status" id="unlockMsg" role="status"></p>
+</form>
+<form class="compose" id="compose" autocomplete="off" hidden>
+<label class="sr" for="msg">What are you working on?</label>
+<div class="row">
+<input id="msg" type="text" maxlength="280" placeholder="What are you working on?" enterkeyhint="send" autocapitalize="sentences" list="recent">
+<button type="submit" class="primary" id="post">Post</button>
+</div>
+<datalist id="recent"></datalist>
+<div class="opts">
+<span><button type="button" class="link" id="timeToggle">Set a different time</button><span id="timeWrap" hidden><label for="when">Time</label><input id="when" type="time"></span></span>
+<span class="hint">Only you see this box.</span>
+</div>
+<p class="status" id="status" role="status"></p>
+</form>
+<div class="now idle" id="now">
+<div class="now-head"><p class="now-label"><span class="dot" aria-hidden="true"></span>Now</p></div>
+<p class="now-text">Loading…</p>
+</div>
+</section>
+<section class="right" id="log" aria-label="Update log"></section>
+</div>
+<footer class="foot" id="ownerFoot" hidden>
+<a href="/">See the page your boss sees</a>
+<button type="button" class="link" id="lockBtn">Sign out on this phone</button>
+</footer>
+<noscript><p class="empty">Turn on JavaScript to see updates.</p></noscript>
+</div>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const API = '/api/updates';
+const PASS_KEY = 'leal-passcode';
+const owner = /^\/post\/?$/.test(location.pathname) || location.hash === '#post';
+let entries = [], more = false, loaded = false, failed = false, etag = null;
+let pass = null, unlocked = false, editing = null, armed = false, busy = false, openDays = null;
+
+const saved = {
+  get() { try { return localStorage.getItem(PASS_KEY); } catch (e) { return null; } },
+  set(v) { try { if (v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); } catch (e) {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const keyOf = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const timeOf = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const clean = s => s.trim().replace(/\s+/g, ' ');
+const valid = e => e && typeof e.id === 'string' && typeof e.text === 'string' && Number.isFinite(e.t);
+const dayName = t => {
+  const n = new Date(), k = keyOf(t);
+  if (k === keyOf(n)) return 'Today';
+  if (k === keyOf(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1))) return 'Yesterday';
+  const o = { weekday: 'long', month: 'long', day: 'numeric' };
+  if (new Date(t).getFullYear() !== n.getFullYear()) o.year = 'numeric';
+  return new Date(t).toLocaleDateString([], o);
+};
+let sayTimer = null;
+const say = (msg, bad, el) => {
+  const s = el || $('status');
+  if (!s) return;
+  s.textContent = msg || '';
+  s.classList.toggle('err', !!bad);
+  clearTimeout(sayTimer);
+  if (msg === 'Saved.') sayTimer = setTimeout(() => { if (s.textContent === 'Saved.') s.textContent = ''; }, 3000);
+};
+const NOT_SET_UP = 'Posting isn’t set up yet. Add LEAL_PASSCODE in Netlify, then redeploy.';
+
+const editor = e => '<form class="editor" data-id="' + esc(e.id) + '" novalidate>'
+  + '<label class="sr" for="edit-text">Update</label>'
+  + '<input id="edit-text" type="text" maxlength="280" value="' + esc(e.text) + '" enterkeyhint="done">'
+  + '<div class="e-row"><label for="edit-time">Time</label><input id="edit-time" type="time" value="' + hhmm(e.t) + '">'
+  + '<span class="e-btns"><button type="submit" class="primary">Save</button><button type="button" class="ghost" data-act="cancel">Cancel</button><button type="button" class="danger" data-act="delete">Delete</button></span></div>'
+  + '<p class="e-msg" id="edit-msg" role="status"></p></form>';
+
+const row = e => editing === e.id
+  ? '<li class="item">' + editor(e) + '</li>'
+  : '<li class="item"><time datetime="' + new Date(e.t).toISOString() + '">' + esc(timeOf(e.t)) + '</time><p>' + esc(e.text) + '</p>'
+    + (unlocked ? '<button type="button" class="edit" data-edit="' + esc(e.id) + '" aria-label="Edit the ' + esc(timeOf(e.t)) + ' update">Edit</button>' : '') + '</li>';
+
+const head = btn => '<div class="now-head"><p class="now-label"><span class="dot" aria-hidden="true"></span>Now</p>' + btn + '</div>';
+
+function render() {
+  const now = Date.now(), today = keyOf(now);
+  $('date').textContent = new Date(now).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const box = $('now');
+  if (!loaded) {
+    box.className = 'now idle';
+    box.innerHTML = head('') + '<p class="now-text">' + (failed ? 'Couldn’t load updates.' : 'Loading…') + '</p>'
+      + (failed ? '<p class="now-since"><button type="button" class="link" data-act="retry">Try again</button></p>' : '');
+    $('log').innerHTML = '';
+    return;
+  }
+  const list = entries.slice().sort((a, b) => b.t - a.t);
+  const cur = list.length && keyOf(list[0].t) === today ? list[0] : null;
+  box.className = cur ? 'now' : 'now idle';
+  let h = head(unlocked && cur && editing !== cur.id ? '<button type="button" class="edit" data-edit="' + esc(cur.id) + '">Edit</button>' : '');
+  if (cur && editing === cur.id) h += editor(cur);
+  else if (cur) h += '<p class="now-text">' + esc(cur.text) + '</p><p class="now-since">Since ' + esc(timeOf(cur.t)) + '</p>';
+  else {
+    h += '<p class="now-text">No updates yet today.</p>';
+    if (list.length) { const d = dayName(list[0].t); h += '<p class="now-since">Last update ' + (d === 'Yesterday' ? 'yesterday' : 'on ' + esc(d)) + ' at ' + esc(timeOf(list[0].t)) + '</p>'; }
+  }
+  box.innerHTML = h;
+
+  const groups = [];
+  for (const e of (cur ? list.slice(1) : list)) {
+    const k = keyOf(e.t), g = groups[groups.length - 1];
+    if (g && g.k === k) g.items.push(e); else groups.push({ k, items: [e] });
+  }
+  const todayGroup = groups.length && groups[0].k === today ? groups.shift() : null;
+  if (!openDays) openDays = new Set(!cur && groups.length ? [groups[0].k] : []);
+  let o = '';
+  if (!list.length) o = '<p class="empty">' + (unlocked ? 'Updates you post will show here, newest first, each with its time.' : 'No updates have been posted yet.') + '</p>';
+  if (cur) o += '<section class="today"><h2>Earlier today</h2>' + (todayGroup ? '<ol class="list">' + todayGroup.items.map(row).join('') + '</ol>' : '<p class="empty">Nothing earlier today.</p>') + '</section>';
+  if (groups.length) o += '<section class="past"><h2>Previous days</h2>' + groups.map(g => '<details data-day="' + g.k + '"'
+    + (openDays.has(g.k) || g.items.some(e => e.id === editing) ? ' open' : '') + '><summary><span class="d">' + esc(dayName(g.items[0].t))
+    + '</span><span class="n">' + g.items.length + (g.items.length === 1 ? ' update' : ' updates') + '</span></summary><ol class="list">'
+    + g.items.map(row).join('') + '</ol></details>').join('') + '</section>';
+  if (more) o += '<p class="note">Showing the last 30 days.</p>';
+  $('log').innerHTML = o;
+
+  if (unlocked) {
+    const seen = new Set(), opts = [];
+    for (const e of list) { if (!seen.has(e.text) && opts.length < 25) { seen.add(e.text); opts.push('<option value="' + esc(e.text) + '">'); } }
+    $('recent').innerHTML = opts.join('');
+  }
+}
+
+function apply(d) {
+  entries = Array.isArray(d && d.entries) ? d.entries.filter(valid) : [];
+  more = !!(d && d.more);
+  loaded = true; failed = false;
+  if (!editing) render();
+}
+
+async function refresh() {
+  try {
+    const r = await fetch(API, { cache: 'no-store', headers: etag ? { 'if-none-match': etag } : {} });
+    if (r.status === 304) return;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    etag = r.headers.get('etag');
+    apply(d);
+  } catch (e) {
+    if (!loaded) { failed = true; render(); }
+  }
+}
+
+async function send(body) {
+  try {
+    const r = await fetch(API, { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + pass }, body: JSON.stringify(body) });
+    let data = null;
+    try { data = await r.json(); } catch (e) {}
+    return { status: r.status, data };
+  } catch (e) {
+    return { status: 0, data: null };
+  }
+}
+
+const lock = on => document.querySelectorAll('#compose button, #compose input, .editor button, .editor input').forEach(x => { x.disabled = on; });
+
+function setMode() {
+  document.body.classList.toggle('owner', unlocked);
+  $('compose').hidden = !unlocked;
+  $('unlock').hidden = !(owner && !unlocked);
+  $('ownerFoot').hidden = !unlocked;
+  render();
+}
+
+function signOut(msg) {
+  saved.set(null); pass = null; unlocked = false; editing = null; armed = false;
+  setMode();
+  say(msg || '', !!msg, $('unlockMsg'));
+}
+
+async function write(body, msgEl, done) {
+  if (busy || !unlocked) return;
+  busy = true; lock(true); say('Saving…', false, msgEl);
+  const res = await send(body);
+  busy = false; lock(false);
+  if (res.status === 200 && res.data) {
+    editing = null; armed = false; etag = null;
+    apply(res.data);
+    if (done) done();
+    say('Saved.');
+    return;
+  }
+  if (res.status === 401) { signOut('Your passcode changed. Enter it again.'); return; }
+  if (res.status === 404) { editing = null; armed = false; render(); say('That update was already changed or removed.', true); refresh(); return; }
+  const err = res.data && res.data.error;
+  say(res.status === 0 ? 'Couldn’t reach the server. Check your connection and try again.'
+    : res.status === 400 && err === 'time' ? 'That time hasn’t happened yet.'
+    : res.status === 400 ? 'Updates need some text, up to 280 characters.'
+    : res.status === 503 ? NOT_SET_UP
+    : 'Couldn’t save just now. Try again.', true, msgEl);
+}
+
+$('unlock').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = $('pass').value, msg = $('unlockMsg');
+  if (!v) { say('Enter your passcode.', true, msg); return; }
+  $('unlockBtn').disabled = true; say('Checking…', false, msg);
+  pass = v;
+  const res = await send({ action: 'check' });
+  $('unlockBtn').disabled = false;
+  if (res.status === 200) {
+    saved.set(v); unlocked = true; $('pass').value = ''; say('', false, msg);
+    setMode();
+    return;
+  }
+  pass = null;
+  say(res.status === 401 ? 'That passcode didn’t work.' : res.status === 503 ? NOT_SET_UP : 'Couldn’t reach the server. Try again.', true, msg);
+});
+
+$('compose').addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (busy || !unlocked) return;
+  const text = clean($('msg').value);
+  if (!text) { say('Type what you’re working on first.', true); $('msg').focus(); return; }
+  const body = { action: 'add', text };
+  if (!$('timeWrap').hidden && $('when').value) {
+    const [hh, mm] = $('when').value.split(':').map(Number), d = new Date();
+    d.setHours(hh, mm, 0, 0);
+    if (d.getTime() > Date.now() + 60000) { say('That time hasn’t happened yet.', true); return; }
+    body.t = d.getTime();
+  }
+  write(body, $('status'), () => {
+    $('msg').value = '';
+    $('msg').blur();
+    if (!$('timeWrap').hidden) toggleTime(false);
+  });
+});
+
+function toggleTime(show) {
+  $('timeWrap').hidden = !show;
+  $('timeToggle').textContent = show ? 'Use the current time' : 'Set a different time';
+  $('when').value = show ? hhmm(Date.now()) : '';
+}
+$('timeToggle').addEventListener('click', () => toggleTime($('timeWrap').hidden));
+$('lockBtn').addEventListener('click', () => signOut(''));
+
+document.addEventListener('submit', ev => {
+  const f = ev.target.closest && ev.target.closest('.editor');
+  if (!f) return;
+  ev.preventDefault();
+  if (busy) return;
+  const e = entries.find(x => x.id === f.dataset.id), msg = $('edit-msg');
+  if (!e) return;
+  const text = clean($('edit-text').value), v = $('edit-time').value || hhmm(e.t);
+  if (!text) { say('The update can’t be empty.', true, msg); return; }
+  let t = e.t;
+  if (v !== hhmm(e.t)) { const [hh, mm] = v.split(':').map(Number), d = new Date(e.t); d.setHours(hh, mm, 0, 0); t = d.getTime(); }
+  if (t > Date.now() + 60000) { say('That time hasn’t happened yet.', true, msg); return; }
+  if (text === e.text && t === e.t) { editing = null; render(); return; }
+  write({ action: 'edit', id: e.id, text, t }, msg);
+});
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('button');
+  if (!b || busy) return;
+  if (b.dataset.edit) {
+    editing = b.dataset.edit; armed = false; render();
+    const i = $('edit-text');
+    if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  } else if (b.dataset.act === 'cancel') { editing = null; armed = false; render(); }
+  else if (b.dataset.act === 'delete') {
+    if (!armed) { armed = true; b.textContent = 'Tap again to delete'; b.classList.add('armed'); return; }
+    write({ action: 'delete', id: editing }, $('edit-msg'));
+  } else if (b.dataset.act === 'retry') { failed = false; render(); refresh(); }
+});
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && editing && !busy) { editing = null; armed = false; render(); } });
+document.addEventListener('toggle', ev => {
+  const d = ev.target;
+  if (d && d.tagName === 'DETAILS' && d.dataset.day && openDays) { if (d.open) openDays.add(d.dataset.day); else openDays.delete(d.dataset.day); }
+}, true);
+
+if (owner) {
+  const m = document.querySelector('link[rel="manifest"]');
+  if (m) m.href = '/post.webmanifest';
+  pass = saved.get();
+  if (pass) {
+    unlocked = true;
+    send({ action: 'check' }).then(r => {
+      if (r.status === 401) signOut('Your passcode changed. Enter it again.');
+      else if (r.status === 503) say(NOT_SET_UP, true);
+    });
+  }
+}
+setMode();
+refresh();
+// Keep the page current: every minute while it's on screen, and right away when someone comes back to it.
+setInterval(() => { if (document.visibilityState === 'visible') refresh().then(() => { if (!editing && !busy) render(); }); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+window.addEventListener('online', refresh);
+window.addEventListener('pageshow', e => { if (e.persisted) refresh(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "leal-updates",
+  "private": true,
+  "type": "module",
+  "description": "Leal Updates: a simple time-stamped status page, hosted on Netlify",
+  "dependencies": {
+    "@netlify/blobs": "11.1.9"
+  }
+}
